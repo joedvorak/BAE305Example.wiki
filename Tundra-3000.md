@@ -60,7 +60,7 @@ Red wire= positive, Green wire= negative, Blue wire= analog/digital outputs
 ## Engineering Drawings
 Not Provided.
 ## Programming Code
-See this repository for the Arduino Code.
+See this repository for the Arduino Code. 
 This code reads the temperature sensor on the OneWire interface and converts it to Fahrenheit and Celsius
 ```C
 for ( i = 0; i < 9; i++) {           // we need 9 bytes
