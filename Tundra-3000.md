@@ -61,6 +61,33 @@ Red wire= positive, Green wire= negative, Blue wire= analog/digital outputs
 Not Provided.
 ## Programming Code
 See this repository for the Arduino Code.
+This code reads the temperature sensor on the OneWire interface and converts it to Fahrenheit and Celsius
+```C
+for ( i = 0; i < 9; i++) {           // we need 9 bytes
+    data[i] = ds.read();
+    Serial.print(" ");
+  }
+  Serial.println();
+  // Convert the data to actual temperature
+
+  int16_t raw = (data[1] << 8) | data[0];
+  if (type_s) {
+    raw = raw << 3; // 9 bit resolution default
+    if (data[7] == 0x10) {
+      // "count remain" gives full 12 bit resolution
+      raw = (raw & 0xFFF0) + 12 - data[6];
+    }
+  } else {
+    byte cfg = (data[4] & 0x60);
+    // at lower res, the low bits are undefined, so let's zero them
+    if (cfg == 0x00) raw = raw & ~7;  // 9 bit resolution, 93.75 ms
+    else if (cfg == 0x20) raw = raw & ~3; // 10 bit res, 187.5 ms
+    else if (cfg == 0x40) raw = raw & ~1; // 11 bit res, 375 ms
+    //// default is 12 bit resolution, 750 ms conversion time
+  }
+  celsius = (float)raw / 16.0;
+  fahrenheit = celsius * 1.8 + 32.0;
+```
 # Test Equipment
 Not Provided.
 # Test Procedures
@@ -75,3 +102,7 @@ No text provided
 Not Provided
 ## Test Results Discussion
 The Peltier Live Well Cooler allows the user to select the desired maintenance temperature of the water in the live well using 2 pushbuttons and will then automatically cycle the system on and off while giving the user a real time readout of the current live well water temperature
+# References
+The OLED was connected with help from this instructable: http://www.instructables.com/id/Monochrome-096-i2c-OLED-display-with-arduino-SSD13/ 
+After finding the correct i2c address for the display using the i2c scanner, an example sketch from the Adafruit SSD1306 library was uploaded to the Arduino. After verification that the OLED was working, code from the example sketch was reworked into the code needed to display our data. 
+Similarly, code to run the temperature probe was borrowed from the OneWire library example sketch and modified to meet the needs of the project.
